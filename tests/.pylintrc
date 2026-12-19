@@ -1,0 +1,8 @@
+[MAIN]
+init-hook='import sys; from pathlib import Path; sys.path.append(str(Path("..").resolve()))'
+
+[MESSAGES CONTROL]
+disable=
+    missing-module-docstring,
+    missing-class-docstring,
+    missing-function-docstring
