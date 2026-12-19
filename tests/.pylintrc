@@ -1,5 +1,5 @@
 [MAIN]
-init-hook='import sys; from pathlib import Path; sys.path.append(str(Path("..").resolve()))'
+init-hook='import sys; from pathlib import Path; sys.path.append(str(Path("..").resolve() / "src"))'
 
 [MESSAGES CONTROL]
 disable=
