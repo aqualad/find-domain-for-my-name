@@ -65,5 +65,7 @@ dmypy.json
 .env.local
 .env.*.local
 
-# FastAPI
-.cache/
+# Data
+data/*
+!data/*.csv
+!data/*.md
