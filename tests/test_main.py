@@ -25,6 +25,40 @@ class GraceHopperDomainTest(unittest.TestCase):
         self.assertIn("gracehopp.er", result)
 
 
+class JayHribarDomainTest(unittest.TestCase):
+    def test_jay_hribar_suggests_jayhri_bar(self):
+        result = main("Jay Hribar")
+
+        self.assertIn("jayhri.bar", result)
+
+    def test_jay_hribar_suggests_jayhrib_ar(self):
+        result = main("Jay Hribar")
+
+        self.assertIn("jayhrib.ar", result)
+
+
+class AlexanderBoxDomainTest(unittest.TestCase):
+    def test_alexander_box_suggests_alexander_box(self):
+        result = main("Alexander Box")
+
+        self.assertIn("alexander.box", result)
+
+    def test_alexander_box_suggests_alex_box(self):
+        result = main("Alexander Box")
+
+        self.assertIn("alex.box", result)
+
+    def test_alexander_box_suggests_ale_xbox(self):
+        result = main("Alexander Box")
+
+        self.assertIn("ale.xbox", result)
+
+    def test_alexander_box_suggests_al_box(self):
+        result = main("Alexander Box")
+
+        self.assertIn("al.box", result)
+
+
 class NameNormalizationTest(unittest.TestCase):
     def test_lowercase_name_suggests_johnsmi_th(self):
         result = main("john smith")
