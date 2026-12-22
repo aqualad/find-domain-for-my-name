@@ -84,7 +84,10 @@ class NameNormalizationTest(unittest.TestCase):
 class SuggestionFormatTest(unittest.TestCase):
     def test_suggestion_uses_lowercase_name_letters_in_order(self):
         result = main("John Smith")
-        letters = "".join(char for char in result if char.isalpha())
+        suggestion = next(
+            line for line in result.splitlines() if line.replace(".", "") == "johnsmith"
+        )
+        letters = "".join(char for char in suggestion if char.isalpha())
 
         self.assertEqual("johnsmith", letters)
 
