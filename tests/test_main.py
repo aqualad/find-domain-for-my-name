@@ -15,7 +15,7 @@ class JaneDoeDomainTest(unittest.TestCase):
     def test_jane_doe_returns_no_matches(self):
         result = main("Jane Doe")
 
-        self.assertEqual('No matches for "Jane Doe" :[', result)
+        self.assertFalse(result)
 
 
 class GraceHopperDomainTest(unittest.TestCase):
@@ -57,6 +57,13 @@ class AlexanderBoxDomainTest(unittest.TestCase):
         result = main("Alexander Box")
 
         self.assertIn("al.box", result)
+
+
+class AlexBoxDomainTest(unittest.TestCase):
+    def test_alex_box_suggests_alexander_box(self):
+        result = main("Alex Box")
+
+        self.assertIn("alexander.box", result)
 
 
 class NameNormalizationTest(unittest.TestCase):

@@ -16,8 +16,17 @@ def name_parts(full_name):
     ]
 
 
+def formal_names_by_nickname(nicknames):
+    """Return a mapping of nicknames to the full first names that use them."""
+    formal_names = {}
+    for name, variants in nicknames.items():
+        for nickname in variants:
+            formal_names.setdefault(nickname, []).append(name)
+    return formal_names
+
+
 def candidate_names(full_name, nicknames=None):
-    """Return the full compacted name plus first-name nickname variants."""
+    """Return the compacted name plus nickname and full-first-name variants."""
     if nicknames is None:
         nicknames = load_nicknames()
 
@@ -27,6 +36,8 @@ def candidate_names(full_name, nicknames=None):
         first_name, rest = parts[0], "".join(parts[1:])
         for nickname in nicknames.get(first_name, []):
             candidates.append(compact_name(nickname) + rest)
+        for formal_name in formal_names_by_nickname(nicknames).get(first_name, []):
+            candidates.append(compact_name(formal_name) + rest)
 
     unique = []
     seen = set()
