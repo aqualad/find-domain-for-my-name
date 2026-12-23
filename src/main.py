@@ -13,7 +13,9 @@ def main(full_name=None):
     matches = find_domains(full_name)
     if matches:
         return "\n".join(matches)
-    return f'\nNo matches for "{full_name}" :['
+
+    print(f'\nNo matches for "{full_name}" :[')
+    return False
 
 
 if __name__ == "__main__":
