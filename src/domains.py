@@ -16,6 +16,17 @@ def name_parts(full_name):
     ]
 
 
+def unique_values(values):
+    """Return values in order with blanks and duplicates removed."""
+    unique = []
+    seen = set()
+    for value in values:
+        if value and value not in seen:
+            seen.add(value)
+            unique.append(value)
+    return unique
+
+
 def formal_names_by_nickname(nicknames):
     """Return a mapping of nicknames to the full first names that use them."""
     formal_names = {}
@@ -25,27 +36,78 @@ def formal_names_by_nickname(nicknames):
     return formal_names
 
 
+def first_name_variants(first_name, nicknames):
+    """Return the entered first name plus nickname and formal-name variants."""
+    variants = [first_name]
+    variants.extend(compact_name(name) for name in nicknames.get(first_name, []))
+    variants.extend(
+        compact_name(name)
+        for name in formal_names_by_nickname(nicknames).get(first_name, [])
+    )
+    return unique_values(variants)
+
+
+def middle_name_forms(middles):
+    """Return omitted, initial, and full forms of the middle names."""
+    if not middles:
+        return [""]
+
+    forms = ["", "".join(middle[0] for middle in middles), "".join(middles)]
+    unique = []
+    seen = set()
+    for form in forms:
+        if form not in seen:
+            seen.add(form)
+            unique.append(form)
+    return unique
+
+
+def last_name_forms(last_name):
+    """Return the full last name and its initial."""
+    return unique_values([last_name, last_name[0]])
+
+
+def ordered_forms(first, middle, last, last_is_initial=False):
+    """Return allowed orders of first, optional middle, and last name parts."""
+    forms = [first + middle + last]
+    if last_is_initial:
+        return forms
+
+    forms.append(last + first)
+    if middle:
+        forms.append(last + first + middle)
+    return forms
+
+
 def candidate_names(full_name, nicknames=None):
-    """Return the compacted name plus nickname and full-first-name variants."""
+    """Return compacted name forms for TLD matching."""
     if nicknames is None:
         nicknames = load_nicknames()
 
     parts = name_parts(full_name)
-    candidates = ["".join(parts)] if parts else [compact_name(full_name)]
-    if len(parts) >= 2:
-        first_name, rest = parts[0], "".join(parts[1:])
-        for nickname in nicknames.get(first_name, []):
-            candidates.append(compact_name(nickname) + rest)
-        for formal_name in formal_names_by_nickname(nicknames).get(first_name, []):
-            candidates.append(compact_name(formal_name) + rest)
+    if len(parts) < 2:
+        compacted = "".join(parts) if parts else compact_name(full_name)
+        return [compacted] if compacted else []
 
-    unique = []
-    seen = set()
-    for candidate in candidates:
-        if candidate and candidate not in seen:
-            seen.add(candidate)
-            unique.append(candidate)
-    return unique
+    first_name, last_name = parts[0], parts[-1]
+    middles = parts[1:-1]
+    candidates = ["".join(parts)]
+    first_forms = first_name_variants(first_name, nicknames)
+    first_forms.append(first_name[0])
+
+    for first in unique_values(first_forms):
+        for middle in middle_name_forms(middles):
+            for last in last_name_forms(last_name):
+                candidates.extend(
+                    ordered_forms(
+                        first,
+                        middle,
+                        last,
+                        last_is_initial=last != last_name,
+                    )
+                )
+
+    return unique_values(candidates)
 
 
 def find_domains(full_name, tlds=None, nicknames=None):

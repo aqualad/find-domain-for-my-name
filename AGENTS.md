@@ -17,8 +17,9 @@
  - Reordering the name
    - Instead of always searching `{first_name}{middle_name?}{last_name}`, try reordering the name to other common formats like `{last_name}{first_name}` or `{last_name}{first_name}{middle_name}`
    - The rule here is that the middle name never comes before the first name
- - Initializing
+ - Using Initials
    - We already have a scenario where we try using the middle initial instead of the full middle name, but we can do the same thing for the first name and possibly the last name
    - Formats like `{first_initial}{middle_initial?}{last_name}` and `{first_name}{last_initial}` are valid
+     - The rule here is that the last initial never comes before the first name
    - For example, with the name `Brooklyn Keep Dodd` we could also try `bdodd`, `bkdodd`, and `brooklynd`.
    - When you combine this format with other formats used in this project, options like `doddb`, `doddbk`, and `doddbrookk` are valid

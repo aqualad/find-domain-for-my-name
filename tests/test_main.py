@@ -1,5 +1,6 @@
 import unittest
 
+from domains import candidate_names
 from main import main
 from tlds import load_tlds
 
@@ -12,10 +13,10 @@ class JohnSmithDomainTest(unittest.TestCase):
 
 
 class JaneDoeDomainTest(unittest.TestCase):
-    def test_jane_doe_returns_no_matches(self):
+    def test_jane_doe_suggests_reordered_doeja_ne(self):
         result = main("Jane Doe")
 
-        self.assertFalse(result)
+        self.assertIn("doeja.ne", result)
 
 
 class GraceHopperDomainTest(unittest.TestCase):
@@ -64,6 +65,50 @@ class AlexBoxDomainTest(unittest.TestCase):
         result = main("Alex Box")
 
         self.assertIn("alexander.box", result)
+
+
+class MiddleNameDomainTest(unittest.TestCase):
+    def test_john_david_doe_includes_full_middle_name(self):
+        candidates = candidate_names("John David Doe")
+
+        self.assertIn("johndaviddoe", candidates)
+
+    def test_john_david_doe_includes_name_without_middle_name(self):
+        candidates = candidate_names("John David Doe")
+
+        self.assertIn("johndoe", candidates)
+
+    def test_john_david_doe_includes_middle_initial(self):
+        candidates = candidate_names("John David Doe")
+
+        self.assertIn("johnddoe", candidates)
+
+
+class NameReorderingTest(unittest.TestCase):
+    def test_john_david_doe_includes_last_first_order(self):
+        candidates = candidate_names("John David Doe")
+
+        self.assertIn("doejohn", candidates)
+
+
+class InitializingDomainTest(unittest.TestCase):
+    def test_brooklyn_keep_dodd_includes_initialized_forms(self):
+        candidates = candidate_names("Brooklyn Keep Dodd")
+
+        self.assertIn("bdodd", candidates)
+        self.assertIn("bkdodd", candidates)
+        self.assertIn("brooklynd", candidates)
+        self.assertIn("doddb", candidates)
+        self.assertIn("doddbk", candidates)
+        self.assertIn("doddbrookk", candidates)
+
+    def test_last_initial_never_comes_before_first_name(self):
+        candidates = candidate_names("Brooklyn Keep Dodd")
+
+        self.assertNotIn("dbrooklyn", candidates)
+        self.assertNotIn("dbrooklynkeep", candidates)
+        self.assertNotIn("db", candidates)
+        self.assertNotIn("dbk", candidates)
 
 
 class NameNormalizationTest(unittest.TestCase):
