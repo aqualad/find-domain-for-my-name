@@ -10,9 +10,17 @@ dependencies = []
 dev = [
     "pylint>=4.2.0",
     "pytest>=9.2.0",
+    "pytest-watcher>=0.6.3",
+    "watchdog<7.1",
 ]
 
 [tool.pytest.ini_options]
 addopts = "-v --color=yes"
 pythonpath = ["src"]
 testpaths = ["tests"]
+
+[tool.pytest-watcher]
+now = true
+clear = true
+patterns = ["*.py", "**/*.py", "*.csv", "**/*.csv", "pyproject.toml"]
+ignore_patterns = [".venv/**", "**/.venv/**", "**/__pycache__/**", "**/.pytest_cache/**"]
