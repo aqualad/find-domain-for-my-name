@@ -140,12 +140,17 @@ class NameNormalizationTest(unittest.TestCase):
         self.assertIn("johnsmi.th", result)
 
 
+def suggestion_lines(result):
+    """Return domain suggestion lines from a main() result string."""
+    return [line for line in result.splitlines() if "." in line and " " not in line]
+
+
 class SuggestionFormatTest(unittest.TestCase):
     def test_suggestion_uses_lowercase_name_letters_in_order(self):
         result = main("John Smith")
         matching = [
             suggestion
-            for suggestion in result
+            for suggestion in suggestion_lines(result)
             if suggestion.replace(".", "") == "johnsmith"
         ]
         self.assertTrue(
@@ -159,19 +164,25 @@ class SuggestionFormatTest(unittest.TestCase):
 
     def test_suggestion_tld_is_a_valid_tld(self):
         result = main("John Smith")
-        tld = result[0].rsplit(".", 1)[-1]
+        suggestions = suggestion_lines(result)
+        self.assertTrue(suggestions, f"No domain suggestion found in {result!r}")
+        tld = suggestions[0].rsplit(".", 1)[-1]
 
         self.assertIn(tld, load_tlds())
 
     def test_john_smith_suggestion_includes_at_sign_and_dot(self):
         result = main("John Smith")
+        suggestions = suggestion_lines(result)
+        self.assertTrue(suggestions, f"No domain suggestion found in {result!r}")
 
-        self.assertIn(".", result[0])
+        self.assertIn(".", suggestions[0])
 
     def test_at_sign_and_dot_are_placed_in_the_middle(self):
-        suggestion = main("John Smith")[0]
+        result = main("John Smith")
+        suggestions = suggestion_lines(result)
+        self.assertTrue(suggestions, f"No domain suggestion found in {result!r}")
 
-        self.assertIn(".", suggestion[1:-1])
+        self.assertIn(".", suggestions[0][1:-1])
 
 
 if __name__ == "__main__":

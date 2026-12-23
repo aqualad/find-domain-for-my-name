@@ -2,7 +2,7 @@
 
 import sys
 
-from domains import find_domains
+from domains import candidate_names, find_domains
 
 
 def main(full_name=None):
@@ -10,14 +10,13 @@ def main(full_name=None):
     if full_name is None:
         full_name = input("\nWhat is your name? ")
 
+    for compacted in candidate_names(full_name):
+        print(f"Checking {compacted}...")
+
     matches = find_domains(full_name)
     if matches:
-        print(f"\nMatches for '{full_name}':")
-        print("\n".join(matches))
-        return matches
-
-    print(f'\nNo matches for "{full_name}" :[')
-    return False
+        return "\n".join(matches)
+    return f'No matches for "{full_name}" :['
 
 
 if __name__ == "__main__":

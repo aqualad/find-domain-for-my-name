@@ -16,12 +16,21 @@ def name_parts(full_name):
     ]
 
 
-def unique_values(values):
-    """Return values in order with blanks and duplicates removed."""
+def parse_name(full_name):
+    """Return compacted first, middle, and last parts for a name."""
+    parts = name_parts(full_name)
+    if len(parts) < 2:
+        compacted = "".join(parts) if parts else compact_name(full_name)
+        return compacted, [], ""
+    return parts[0], parts[1:-1], parts[-1]
+
+
+def unique_values(values, keep_blank=False):
+    """Return values in order with duplicates removed."""
     unique = []
     seen = set()
     for value in values:
-        if value and value not in seen:
+        if (value or keep_blank) and value not in seen:
             seen.add(value)
             unique.append(value)
     return unique
@@ -51,57 +60,42 @@ def middle_name_forms(middles):
     """Return omitted, initial, and full forms of the middle names."""
     if not middles:
         return [""]
-
-    forms = ["", "".join(middle[0] for middle in middles), "".join(middles)]
-    unique = []
-    seen = set()
-    for form in forms:
-        if form not in seen:
-            seen.add(form)
-            unique.append(form)
-    return unique
-
-
-def last_name_forms(last_name):
-    """Return the full last name and its initial."""
-    return unique_values([last_name, last_name[0]])
+    return unique_values(
+        ["", "".join(middle[0] for middle in middles), "".join(middles)],
+        keep_blank=True,
+    )
 
 
 def middle_forms_for_first_initial(middles):
-    """Return middle forms allowed with a first initial."""
-    full_middle = "".join(middles)
-    middle_initials = "".join(part[0] for part in middles)
-    return [
-        middle
-        for middle in middle_name_forms(middles)
-        if middle != full_middle or middle == middle_initials
-    ]
+    """Return omitted and initial middle forms for use with a first initial."""
+    forms = [""]
+    if middles:
+        forms.append("".join(part[0] for part in middles))
+    return unique_values(forms, keep_blank=True)
 
 
-def add_candidates_for_first(candidates, first, last_name, middle_forms):
-    """Append ordered candidates for one first-name form."""
-    for middle in middle_forms:
-        for last in last_name_forms(last_name):
-            candidates.extend(
-                ordered_forms(
-                    first,
-                    middle,
-                    last,
-                    last_is_initial=last != last_name,
-                )
-            )
-
-
-def ordered_forms(first, middle, last, last_is_initial=False):
-    """Return allowed orders of first, optional middle, and last name parts."""
-    forms = [first + middle + last]
-    if last_is_initial:
-        return forms
-
-    forms.append(last + first)
+def orders_with_last_name(first, middle, last_name):
+    """Return allowed orders that use the full last name."""
+    forms = [first + middle + last_name, last_name + first]
     if middle:
-        forms.append(last + first + middle)
+        forms.append(last_name + first + middle)
     return forms
+
+
+def orders_with_last_initial(first, middle, last_initial):
+    """Return the allowed order that uses a last initial after the first name."""
+    return [first + middle + last_initial]
+
+
+def candidates_for_first(first, last_name, middle_forms):
+    """Return ordered candidates for one first-name form."""
+    candidates = []
+    last_initial = last_name[0]
+    for middle in middle_forms:
+        candidates.extend(orders_with_last_name(first, middle, last_name))
+        if last_initial != last_name:
+            candidates.extend(orders_with_last_initial(first, middle, last_initial))
+    return candidates
 
 
 def candidate_names(full_name, nicknames=None):
@@ -109,28 +103,26 @@ def candidate_names(full_name, nicknames=None):
     if nicknames is None:
         nicknames = load_nicknames()
 
-    parts = name_parts(full_name)
-    if len(parts) < 2:
-        compacted = "".join(parts) if parts else compact_name(full_name)
-        return [compacted] if compacted else []
+    first_name, middles, last_name = parse_name(full_name)
+    if not last_name:
+        return [first_name] if first_name else []
 
-    first_name, last_name = parts[0], parts[-1]
-    middles = parts[1:-1]
-    candidates = ["".join(parts)]
     first_names = first_name_variants(first_name, nicknames)
     first_initials = []
     if len(first_name) > 1 and first_name[0] not in first_names:
         first_initials.append(first_name[0])
 
-    full_middle_forms = middle_name_forms(middles)
-    initial_middle_forms = middle_forms_for_first_initial(middles)
+    candidates = [first_name + "".join(middles) + last_name]
     for first in first_names:
-        add_candidates_for_first(candidates, first, last_name, full_middle_forms)
-    for first_initial in first_initials:
-        add_candidates_for_first(
-            candidates, first_initial, last_name, initial_middle_forms
+        candidates.extend(
+            candidates_for_first(first, last_name, middle_name_forms(middles))
         )
-
+    for first_initial in first_initials:
+        candidates.extend(
+            candidates_for_first(
+                first_initial, last_name, middle_forms_for_first_initial(middles)
+            )
+        )
     return unique_values(candidates)
 
 
@@ -142,7 +134,6 @@ def find_domains(full_name, tlds=None, nicknames=None):
     matches = []
     seen = set()
     for compacted in candidate_names(full_name, nicknames):
-        print(f"Checking {compacted}...")
         for index in range(1, len(compacted)):
             prefix, suffix = compacted[:index], compacted[index:]
             suggestion = f"{prefix}.{suffix}"
