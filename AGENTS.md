@@ -10,6 +10,7 @@
  - First names with variants
    - With the name `Alexander Box`, we'd first search with the full name, which returns `alexander.box`
    - We can also search with other variants of the first name like `Alex` or `Al`, which gives us more results like `alex.box`, `ale.xbox`, and `al.box`
+   - The same thing works in the other direction. If they enter their nickname `Alex`, then we should search for their full first name, in this case its `Alexander`
  - Optional middle name
    - There might be cases where including a middle name returns more results
    - We can try various combinations with the middle name, without it, just abbreviated to the first letter (`John David Doe`, `John Doe`, `John D Doe`)
