@@ -110,6 +110,13 @@ class InitializingDomainTest(unittest.TestCase):
         self.assertNotIn("db", candidates)
         self.assertNotIn("dbk", candidates)
 
+    def test_full_middle_name_is_not_used_with_first_initial(self):
+        candidates = candidate_names("Brooklyn Keep Dodd")
+
+        self.assertNotIn("bkeepdodd", candidates)
+        self.assertNotIn("doddbkeep", candidates)
+        self.assertIn("bkdodd", candidates)
+
 
 class NameNormalizationTest(unittest.TestCase):
     def test_lowercase_name_suggests_johnsmi_th(self):

@@ -67,6 +67,15 @@ def last_name_forms(last_name):
     return unique_values([last_name, last_name[0]])
 
 
+def uses_full_middle_with_first_initial(first_is_initial, middle, middles):
+    """Return whether a first initial is paired with a full middle name."""
+    if not first_is_initial or not middles:
+        return False
+    full_middle = "".join(middles)
+    middle_initials = "".join(part[0] for part in middles)
+    return middle == full_middle and middle != middle_initials
+
+
 def ordered_forms(first, middle, last, last_is_initial=False):
     """Return allowed orders of first, optional middle, and last name parts."""
     forms = [first + middle + last]
@@ -92,11 +101,18 @@ def candidate_names(full_name, nicknames=None):
     first_name, last_name = parts[0], parts[-1]
     middles = parts[1:-1]
     candidates = ["".join(parts)]
-    first_forms = first_name_variants(first_name, nicknames)
-    first_forms.append(first_name[0])
+    first_forms = [(first, False) for first in first_name_variants(first_name, nicknames)]
+    if len(first_name) > 1:
+        first_forms.append((first_name[0], True))
 
-    for first in unique_values(first_forms):
+    seen_first = set()
+    for first, first_is_initial in first_forms:
+        if not first or first in seen_first:
+            continue
+        seen_first.add(first)
         for middle in middle_name_forms(middles):
+            if uses_full_middle_with_first_initial(first_is_initial, middle, middles):
+                continue
             for last in last_name_forms(last_name):
                 candidates.extend(
                     ordered_forms(

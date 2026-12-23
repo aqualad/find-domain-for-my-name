@@ -14,6 +14,7 @@
  - Optional middle name
    - There might be cases where including a middle name returns more results
    - We can try various combinations with the middle name, without it, just abbreviated to the first letter (`John David Doe`, `John Doe`, `John D Doe`)
+   - Rule: Never use the full middle name when the first name is just an initial
  - Reordering the name
    - Instead of always searching `{first_name}{middle_name?}{last_name}`, try reordering the name to other common formats like `{last_name}{first_name}` or `{last_name}{first_name}{middle_name}`
    - The rule here is that the middle name never comes before the first name
