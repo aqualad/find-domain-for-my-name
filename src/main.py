@@ -12,7 +12,9 @@ def main(full_name=None):
 
     matches = find_domains(full_name)
     if matches:
-        return "\n".join(matches)
+        print(f"\nMatches for '{full_name}':")
+        print("\n".join(matches))
+        return matches
 
     print(f'\nNo matches for "{full_name}" :[')
     return False

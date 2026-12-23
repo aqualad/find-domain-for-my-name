@@ -143,31 +143,33 @@ class NameNormalizationTest(unittest.TestCase):
 class SuggestionFormatTest(unittest.TestCase):
     def test_suggestion_uses_lowercase_name_letters_in_order(self):
         result = main("John Smith")
-        matching_lines = [
-            line for line in result.splitlines() if line.replace(".", "") == "johnsmith"
+        matching = [
+            suggestion
+            for suggestion in result
+            if suggestion.replace(".", "") == "johnsmith"
         ]
         self.assertTrue(
-            matching_lines,
+            matching,
             f'No suggestion made from the letters of "johnsmith" in {result!r}',
         )
-        suggestion = matching_lines[0]
+        suggestion = matching[0]
         letters = "".join(char for char in suggestion if char.isalpha())
 
         self.assertEqual("johnsmith", letters)
 
     def test_suggestion_tld_is_a_valid_tld(self):
         result = main("John Smith")
-        tld = result.strip().rsplit(".", 1)[-1]
+        tld = result[0].rsplit(".", 1)[-1]
 
         self.assertIn(tld, load_tlds())
 
     def test_john_smith_suggestion_includes_at_sign_and_dot(self):
         result = main("John Smith")
 
-        self.assertIn(".", result)
+        self.assertIn(".", result[0])
 
     def test_at_sign_and_dot_are_placed_in_the_middle(self):
-        suggestion = main("John Smith").splitlines()[0]
+        suggestion = main("John Smith")[0]
 
         self.assertIn(".", suggestion[1:-1])
 
