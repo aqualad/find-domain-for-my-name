@@ -8,12 +8,12 @@ from domains import find_domains
 def main(full_name=None):
     """Look up domain suggestions for a name, prompting when none is given."""
     if full_name is None:
-        full_name = input("What is your name? ")
+        full_name = input("\nWhat is your name? ")
 
     matches = find_domains(full_name)
     if matches:
         return "\n".join(matches)
-    return f'No matches for "{full_name}" :['
+    return f'\nNo matches for "{full_name}" :['
 
 
 if __name__ == "__main__":

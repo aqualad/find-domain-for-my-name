@@ -11,7 +11,9 @@ def compact_name(full_name):
 
 def name_parts(full_name):
     """Return compacted whitespace-separated parts of a name."""
-    return [part for part in (compact_name(token) for token in full_name.split()) if part]
+    return [
+        part for part in (compact_name(token) for token in full_name.split()) if part
+    ]
 
 
 def candidate_names(full_name, nicknames=None):
@@ -43,6 +45,7 @@ def find_domains(full_name, tlds=None, nicknames=None):
     matches = []
     seen = set()
     for compacted in candidate_names(full_name, nicknames):
+        print(f"Checking {compacted}...")
         for index in range(1, len(compacted)):
             prefix, suffix = compacted[:index], compacted[index:]
             suggestion = f"{prefix}.{suffix}"
